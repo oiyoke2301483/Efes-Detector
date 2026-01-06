@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Emotion Detection</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <h1>Emotion Detection Web App</h1>
+  <form action="/predict" method="post" enctype="multipart/form-data">
+    <label>Your name: <input type="text" name="name"></label><br>
+    <label>Upload image: <input type="file" name="image" accept="image/*"></label><br>
+    <button type="submit">Predict</button>
+  </form>
+
+  <h2>Or use Webcam</h2>
+  <video id="video" width="320" height="240" autoplay></video>
+  <br>
+  <button id="snap">Capture</button>
+  <input id="wname" placeholder="Your name">
+  <div id="result"></div>
+
+  <script>
+    const video = document.getElementById('video');
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; })
+      .catch(err => { console.error(err); });
+
+    const snap = document.getElementById('snap');
+    snap.addEventListener('click', async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = canvas.toDataURL('image/png');
+      const name = document.getElementById('wname').value || 'anonymous';
+      const resp = await fetch('/capture', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl, name })
+      });
+      const j = await resp.json();
+      if (j.error) {
+        document.getElementById('result').innerText = 'Error: ' + j.error;
+      } else {
+        document.getElementById('result').innerText = 'Emotion: ' + j.emotion + ' (conf: ' + j.confidence + ')';
+      }
+    });
+  </script>
+</body>
+</html>

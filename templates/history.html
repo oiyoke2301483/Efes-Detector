@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>History</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <h1>Prediction History</h1>
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Image</th><th>Emotion</th><th>Confidence</th><th>Timestamp</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r['id'] }}</td>
+      <td>{{ r['name'] }}</td>
+      <td>{% if r['image_path'] %}<img src="/{{ r['image_path'] }}" width="80">{% endif %}</td>
+      <td>{{ r['emotion'] }}</td>
+      <td>{{ '%.2f'|format(r['confidence']) }}</td>
+      <td>{{ r['timestamp'] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p><a href="/">Back</a></p>
+</body>
+</html>
